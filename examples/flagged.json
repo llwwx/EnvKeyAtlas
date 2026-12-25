@@ -1,0 +1,9 @@
+{
+  "files": [
+    "reader.py"
+  ],
+  "required": [],
+  "optional": [
+    "TOKEN"
+  ]
+}

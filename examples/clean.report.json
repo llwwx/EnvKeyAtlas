@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "ok": true,
+  "summary": {
+    "files": 1,
+    "keys": 2,
+    "violations": 0,
+    "unused_declared": 0
+  },
+  "details": {
+    "uses": [
+      {
+        "file": "reader.py",
+        "line": 3,
+        "key": "TOKEN",
+        "strict": true
+      },
+      {
+        "file": "reader.py",
+        "line": 4,
+        "key": "MODE",
+        "strict": false
+      }
+    ],
+    "violations": [],
+    "unused": []
+  }
+}

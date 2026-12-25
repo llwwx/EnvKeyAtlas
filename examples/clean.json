@@ -1,0 +1,11 @@
+{
+  "files": [
+    "reader.py"
+  ],
+  "required": [
+    "TOKEN"
+  ],
+  "optional": [
+    "MODE"
+  ]
+}
