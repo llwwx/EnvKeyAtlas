@@ -54,12 +54,27 @@ TAGLINE = "Audit Python environment-variable key usage without reading any value
 def _imports(tree):
     """Resolve direct imports at each read, without importing the inspected file."""
     import ast
+    from contextlib import contextmanager
 
     names = {}
+    augmented = set()
 
     class Bindings(ast.NodeVisitor):
         def __init__(self):
             self.scope = {}
+            self.enclosing = None
+
+        @contextmanager
+        def nested(self, *, is_class=False):
+            # Method bodies and comprehensions skip the class namespace.
+            parent, enclosing = self.scope, self.enclosing
+            source = parent if enclosing is None else enclosing
+            self.scope = source.copy()
+            self.enclosing = source if is_class else None
+            try:
+                yield
+            finally:
+                self.scope, self.enclosing = parent, enclosing
 
         def visit_Import(self, node):
             for alias in node.names:
@@ -79,50 +94,95 @@ def _imports(tree):
             else:
                 self.scope.pop(node.id, None)
 
+        def visit_Assign(self, node):
+            # AST field order puts the targets first, unlike Python evaluation.
+            self.visit(node.value)
+            for target in node.targets:
+                self.visit(target)
+
+        def visit_NamedExpr(self, node):
+            self.visit(node.value)
+            self.visit(node.target)
+
+        def visit_AnnAssign(self, node):
+            if node.value is not None:
+                self.visit(node.value)
+            if node.value is not None or not isinstance(node.target, ast.Name):
+                self.visit(node.target)
+            self.visit(node.annotation)
+
+        def visit_AugAssign(self, node):
+            if isinstance(node.target, ast.Name):
+                self.visit_NamedExpr(node)
+                return
+            if isinstance(node.target, ast.Subscript):
+                augmented.add(node.target)
+            self.visit(node.target)
+            self.visit(node.value)
+
+        def visit_For(self, node):
+            self.visit(node.iter)
+            self.visit(node.target)
+            for item in [*node.body, *node.orelse]:
+                self.visit(item)
+
+        visit_AsyncFor = visit_For
+
         def visit_FunctionDef(self, node):
-            if hasattr(node, "name"):
-                self.scope.pop(node.name, None)
+            # Decorators, default values and annotations see the enclosing names.
+            for decorator in getattr(node, "decorator_list", ()):
+                self.visit(decorator)
             args = node.args
-            for value in [*args.defaults, *args.kw_defaults]:
+            params = [*args.posonlyargs, *args.args, *args.kwonlyargs, args.vararg, args.kwarg]
+            for value in [
+                *args.defaults,
+                *args.kw_defaults,
+                *params,
+                getattr(node, "returns", None),
+            ]:
                 if value is not None:
                     self.visit(value)
-            parent = self.scope
-            self.scope = parent.copy()
-            for arg in [*args.posonlyargs, *args.args, *args.kwonlyargs, args.vararg, args.kwarg]:
-                if arg:
-                    self.scope.pop(arg.arg, None)
-            for item in node.body if isinstance(node.body, list) else [node.body]:
-                self.visit(item)
-            self.scope = parent
+            if hasattr(node, "name"):
+                self.scope.pop(node.name, None)
+            with self.nested():
+                for arg in params:
+                    if arg:
+                        self.scope.pop(arg.arg, None)
+                for item in node.body if isinstance(node.body, list) else [node.body]:
+                    self.visit(item)
 
         visit_AsyncFunctionDef = visit_FunctionDef
         visit_Lambda = visit_FunctionDef
 
         def visit_ClassDef(self, node):
-            parent = self.scope
-            self.scope = parent.copy()
-            self.generic_visit(node)
-            self.scope = parent
+            for item in [*node.decorator_list, *node.bases, *node.keywords]:
+                self.visit(item)
+            with self.nested(is_class=True):
+                for item in node.body:
+                    self.visit(item)
             self.scope.pop(node.name, None)
 
         def visit_ListComp(self, node):
-            parent = self.scope
-            self.scope = parent.copy()
-            for part in node.generators:
-                self.visit(part.iter)
-                self.visit(part.target)
-                for condition in part.ifs:
-                    self.visit(condition)
-            for item in [node.key, node.value] if isinstance(node, ast.DictComp) else [node.elt]:
-                self.visit(item)
-            self.scope = parent
+            # Only the first iterable is evaluated in the enclosing namespace.
+            self.visit(node.generators[0].iter)
+            with self.nested():
+                for i, part in enumerate(node.generators):
+                    if i:
+                        self.visit(part.iter)
+                    self.visit(part.target)
+                    for condition in part.ifs:
+                        self.visit(condition)
+                for item in (
+                    [node.key, node.value] if isinstance(node, ast.DictComp) else [node.elt]
+                ):
+                    self.visit(item)
 
         visit_GeneratorExp = visit_ListComp
         visit_SetComp = visit_ListComp
         visit_DictComp = visit_ListComp
 
     Bindings().visit(tree)
-    return names
+    return names, augmented
 
 
 def analyze(data, base_dir):
@@ -164,7 +224,7 @@ def analyze(data, base_dir):
         if not path.is_relative_to(base) or path.stat().st_size > 2_000_000:
             raise ValueError("unsafe file")
         tree = ast.parse(path.read_text(encoding="utf-8-sig"))
-        names = _imports(tree) if follow else {}
+        names, augmented = _imports(tree) if follow else ({}, set())
         for node in ast.walk(tree):
             arg = None
             strict = False
@@ -176,7 +236,7 @@ def analyze(data, base_dir):
                 )
             elif (
                 isinstance(node, ast.Subscript)
-                and isinstance(node.ctx, ast.Load)
+                and (isinstance(node.ctx, ast.Load) or node in augmented)
                 and dotted(node.value) == "os.environ"
             ):
                 arg = node.slice

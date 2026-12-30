@@ -28,7 +28,7 @@ python envkeyatlas.py examples/aliased_reads.json --json
 [{"file": "imports.py", "line": 9, "key": "ENDPOINT", "reason": "optional_read_as_required"}]
 ```
 
-此模式按源码顺序跟踪直接导入的 `os`、`os.getenv`、`os.environ` 及其别名，识别常见的参数遮蔽、重新绑定和局部导入。默认模式保留字面 `os` 匹配。星号导入、依赖控制流的绑定和任意包装函数仍需人工核对。报告列出键名和位置，不读取环境变量值。
+此模式按源码顺序跟踪直接导入的 `os`、`os.getenv`、`os.environ` 及其别名，识别常见的参数遮蔽、重新绑定和局部导入。遇到 `env = env["TOKEN"]` 时，会先检查右侧读取，再替换别名。装饰器和默认参数使用外层名称。`env["TOKEN"] += suffix` 需要先读取原值，普通写入则不会计为读取。默认模式保留字面 `os` 匹配。星号导入、依赖控制流的绑定和任意包装函数仍需人工核对。报告列出键名和位置，不读取环境变量值。
 
 ## 为什么用 EnvKeyAtlas
 

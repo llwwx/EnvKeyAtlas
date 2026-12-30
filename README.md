@@ -28,7 +28,7 @@ python envkeyatlas.py examples/aliased_reads.json --json
 [{"file": "imports.py", "line": 9, "key": "ENDPOINT", "reason": "optional_read_as_required"}]
 ```
 
-This mode follows direct `os`, `os.getenv` and `os.environ` imports in source order, including aliases. It recognizes basic parameter shadowing, rebinding and local imports. The default mode keeps literal `os` patterns. Star imports, control-flow-dependent bindings and arbitrary wrapper functions need review. Key names and locations appear in reports. No environment values are fetched.
+This mode follows direct `os`, `os.getenv` and `os.environ` imports in source order, including aliases. It recognizes basic parameter shadowing, rebinding and local imports. It checks the right side of `env = env["TOKEN"]` before replacing the alias. Decorators and defaults use enclosing names. An update such as `env["TOKEN"] += suffix` reads the existing key, while a plain write does not. The default mode keeps literal `os` patterns. Star imports, control-flow-dependent bindings and arbitrary wrapper functions need review. Key names and locations appear in reports. No environment values are fetched.
 
 ## Why EnvKeyAtlas?
 
