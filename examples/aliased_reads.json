@@ -1,0 +1,12 @@
+{
+  "files": [
+    "imports.py"
+  ],
+  "required": [],
+  "optional": [
+    "REGION",
+    "MODE",
+    "ENDPOINT"
+  ],
+  "follow_imports": true
+}

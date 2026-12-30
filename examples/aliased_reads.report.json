@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "ok": false,
+  "summary": {
+    "files": 1,
+    "keys": 3,
+    "violations": 1,
+    "unused_declared": 0
+  },
+  "details": {
+    "uses": [
+      {
+        "file": "imports.py",
+        "line": 7,
+        "key": "REGION",
+        "strict": false
+      },
+      {
+        "file": "imports.py",
+        "line": 8,
+        "key": "MODE",
+        "strict": false
+      },
+      {
+        "file": "imports.py",
+        "line": 9,
+        "key": "ENDPOINT",
+        "strict": true
+      }
+    ],
+    "violations": [
+      {
+        "file": "imports.py",
+        "line": 9,
+        "key": "ENDPOINT",
+        "reason": "optional_read_as_required"
+      }
+    ],
+    "unused": []
+  }
+}

@@ -12,6 +12,24 @@
 
 </div>
 
+## 一分钟上手 · 审计别名形式的环境变量读取
+
+[imports.py](examples/imports.py) 导入 `environ as env` 后使用 `env["ENDPOINT"]`。设置 `follow_imports: true` 即可发现本应可选的键被强制读取，全程无需执行该文件。
+
+在仓库根目录使用 Python 3.11+，无需安装。
+
+```bash
+python envkeyatlas.py examples/aliased_reads.json --json
+```
+
+[完整输入](examples/aliased_reads.json) · [完整报告](examples/aliased_reads.report.json) · 退出码 `1` · `details.violations`
+
+```json
+[{"file": "imports.py", "line": 9, "key": "ENDPOINT", "reason": "optional_read_as_required"}]
+```
+
+此模式按源码顺序跟踪直接导入的 `os`、`os.getenv`、`os.environ` 及其别名，识别常见的参数遮蔽、重新绑定和局部导入。默认模式保留字面 `os` 匹配。星号导入、依赖控制流的绑定和任意包装函数仍需人工核对。报告列出键名和位置，不读取环境变量值。
+
 ## 为什么用 EnvKeyAtlas
 
 - 新增变量未登记。
@@ -120,7 +138,7 @@ envkeyatlas [-h] [--version] [--json] input
 
 ## 适用范围与限制
 
-只识别显式 os 引用，别名导入需要人工核对。
+默认识别显式 os 引用，开启 follow_imports 后也识别直接导入及别名。
 
 ## 开发验证
 

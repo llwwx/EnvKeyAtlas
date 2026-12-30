@@ -1,4 +1,4 @@
-"""Local-first project analysis and CLI."""
+"""Audit Python environment-variable key usage without reading any values."""
 
 from __future__ import annotations
 
@@ -51,6 +51,80 @@ PROJECT = "EnvKeyAtlas"
 TAGLINE = "Audit Python environment-variable key usage without reading any values."
 
 
+def _imports(tree):
+    """Resolve direct imports at each read, without importing the inspected file."""
+    import ast
+
+    names = {}
+
+    class Bindings(ast.NodeVisitor):
+        def __init__(self):
+            self.scope = {}
+
+        def visit_Import(self, node):
+            for alias in node.names:
+                name = alias.asname or alias.name.split(".")[0]
+                self.scope[name] = "os" if alias.name == "os" else ""
+
+        def visit_ImportFrom(self, node):
+            for alias in node.names:
+                source = ""
+                if node.module == "os" and node.level == 0 and alias.name in ("getenv", "environ"):
+                    source = "os." + alias.name
+                self.scope[alias.asname or alias.name] = source
+
+        def visit_Name(self, node):
+            if isinstance(node.ctx, ast.Load):
+                names[node] = self.scope.get(node.id, "")
+            else:
+                self.scope.pop(node.id, None)
+
+        def visit_FunctionDef(self, node):
+            if hasattr(node, "name"):
+                self.scope.pop(node.name, None)
+            args = node.args
+            for value in [*args.defaults, *args.kw_defaults]:
+                if value is not None:
+                    self.visit(value)
+            parent = self.scope
+            self.scope = parent.copy()
+            for arg in [*args.posonlyargs, *args.args, *args.kwonlyargs, args.vararg, args.kwarg]:
+                if arg:
+                    self.scope.pop(arg.arg, None)
+            for item in node.body if isinstance(node.body, list) else [node.body]:
+                self.visit(item)
+            self.scope = parent
+
+        visit_AsyncFunctionDef = visit_FunctionDef
+        visit_Lambda = visit_FunctionDef
+
+        def visit_ClassDef(self, node):
+            parent = self.scope
+            self.scope = parent.copy()
+            self.generic_visit(node)
+            self.scope = parent
+            self.scope.pop(node.name, None)
+
+        def visit_ListComp(self, node):
+            parent = self.scope
+            self.scope = parent.copy()
+            for part in node.generators:
+                self.visit(part.iter)
+                self.visit(part.target)
+                for condition in part.ifs:
+                    self.visit(condition)
+            for item in [node.key, node.value] if isinstance(node, ast.DictComp) else [node.elt]:
+                self.visit(item)
+            self.scope = parent
+
+        visit_GeneratorExp = visit_ListComp
+        visit_SetComp = visit_ListComp
+        visit_DictComp = visit_ListComp
+
+    Bindings().visit(tree)
+    return names
+
+
 def analyze(data, base_dir):
     import ast
 
@@ -63,6 +137,9 @@ def analyze(data, base_dir):
             raise ValueError("invalid keys")
         return set(rr)
 
+    follow = data.get("follow_imports", False)
+    if not isinstance(follow, bool):
+        raise ValueError("follow_imports must be boolean")
     required = keys(data["required"])
     optional = keys(data["optional"])
     files = keys(data["files"])
@@ -75,7 +152,7 @@ def analyze(data, base_dir):
 
     def dotted(x):
         if isinstance(x, ast.Name):
-            return x.id
+            return names.get(x, "") if follow else x.id
         if isinstance(x, ast.Attribute):
             return dotted(x.value) + "." + x.attr
         return ""
@@ -87,6 +164,7 @@ def analyze(data, base_dir):
         if not path.is_relative_to(base) or path.stat().st_size > 2_000_000:
             raise ValueError("unsafe file")
         tree = ast.parse(path.read_text(encoding="utf-8-sig"))
+        names = _imports(tree) if follow else {}
         for node in ast.walk(tree):
             arg = None
             strict = False
@@ -152,7 +230,15 @@ def main(argv=None):
             raise ValueError("input must be JSON object")
         result = analyze(data, ns.input.parent)
         rendered = json.dumps(result, ensure_ascii=True, allow_nan=False, indent=2)
-    except (ValueError, KeyError, TypeError, OverflowError, OSError, SyntaxError) as exc:
+    except (
+        ValueError,
+        KeyError,
+        TypeError,
+        OverflowError,
+        OSError,
+        SyntaxError,
+        RecursionError,
+    ) as exc:
         print(f"input error: {exc}", file=sys.stderr)
         return 2
     if ns.json:

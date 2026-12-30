@@ -12,6 +12,24 @@
 
 </div>
 
+## One minute · Audit aliased environment lookups
+
+[imports.py](examples/imports.py) imports `environ as env` and uses `env["ENDPOINT"]`. With `follow_imports: true`, the optional key is identified as a required read without executing that file.
+
+Run from the checkout with Python 3.11+. No install needed.
+
+```bash
+python envkeyatlas.py examples/aliased_reads.json --json
+```
+
+[Input](examples/aliased_reads.json) · [Full report](examples/aliased_reads.report.json) · Exit `1` · `details.violations`
+
+```json
+[{"file": "imports.py", "line": 9, "key": "ENDPOINT", "reason": "optional_read_as_required"}]
+```
+
+This mode follows direct `os`, `os.getenv` and `os.environ` imports in source order, including aliases. It recognizes basic parameter shadowing, rebinding and local imports. The default mode keeps literal `os` patterns. Star imports, control-flow-dependent bindings and arbitrary wrapper functions need review. Key names and locations appear in reports. No environment values are fetched.
+
 ## Why EnvKeyAtlas?
 
 - A new variable goes undocumented.
@@ -83,7 +101,7 @@ envkeyatlas examples/clean.json --json > report.json
 
 ## Input and output
 
-files relative Python paths; required and optional unique key lists; supports explicit os references only (no aliased imports). Does not access process environment.
+files relative Python paths; required and optional unique key lists; direct os references are matched by default. Does not access process environment.
 
 The table describes [clean.json](examples/clean.json) and [flagged.json](examples/flagged.json). Counts in parentheses give collection sizes. A dash marks an omitted field.
 
@@ -120,7 +138,7 @@ Use `--json` for structured output, `--version` for the installed version and `-
 
 ## Scope and limits
 
-Static pattern coverage only. Dynamic or aliased lookups, wrappers, shell dotenv and indirect environment use are outside scope. No secret values read or printed.
+Static pattern coverage only. Dynamic lookups, wrappers, shell dotenv and indirect environment use require manual review. No secret values read or printed.
 
 ## Development
 
