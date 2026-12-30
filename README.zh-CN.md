@@ -1,16 +1,16 @@
 <div align="center">
 
-<img src="assets/banner.zh-CN.svg" alt="EnvKeyAtlas · AST 静态环境变量键契约，不读取环境值" width="100%">
+<img src="assets/banner.zh-CN.svg" alt="EnvKeyAtlas · 三处环境变量查找中有一处下标强制读取" width="100%">
 
-**AST 静态环境变量键契约，不读取环境值**
-
-<img src="assets/badges.zh-CN.svg" alt="Python 3.11+，零运行依赖，版本 0.1.0，Ruff 0.17.8，0BSD" height="22">
+**静态核对 Python 读取的环境变量与必需、可选键声明，无需运行被审查的源码。**
 
 [English](README.md) · **简体中文** · [持续集成](https://github.com/llwwx/EnvKeyAtlas/actions/workflows/ci.yml)
 
 [快速开始](#快速开始) · [集成示例](#集成示例) · [输入与输出](#输入与输出) · [命令行参考](#命令行参考) · [开发验证](#开发验证)
 
 </div>
+
+发布环境配置示例前，可先核查可选配置缺失是否会阻止程序启动，再沿导入别名定位具体读取位置。
 
 ## 一分钟上手 · 审计别名形式的环境变量读取
 
@@ -30,13 +30,17 @@ python envkeyatlas.py examples/aliased_reads.json --json
 
 此模式按源码顺序跟踪直接导入的 `os`、`os.getenv`、`os.environ` 及其别名，识别常见的参数遮蔽、重新绑定和局部导入。遇到 `env = env["TOKEN"]` 时，会先检查右侧读取，再替换别名。装饰器和默认参数使用外层名称。`env["TOKEN"] += suffix` 需要先读取原值，普通写入则不会计为读取。默认模式保留字面 `os` 匹配。星号导入、依赖控制流的绑定和任意包装函数仍需人工核对。报告列出键名和位置，不读取环境变量值。
 
+<img src="assets/demo.zh-CN.svg" alt="aliased_reads.json 的终端结果及退出码 1" width="100%">
+
 ## 为什么用 EnvKeyAtlas
 
 - 新增变量未登记。
 - 声明必需的键从未被读取。
 - 旧名称仍留在部署说明中。
 
-<img src="assets/concept.zh-CN.svg" alt="通过与复核样例的字段对照 · violations" width="100%">
+<img src="assets/concept.zh-CN.svg" alt="三处环境变量查找中有一处下标强制读取" width="100%">
+
+第 7、8 行调用 `getenv`。第 9 行通过别名 `env` 使用**下标访问**，要求可选键 `ENDPOINT` 必须存在。审查过程不读取环境变量值。
 
 ## 快速开始
 
@@ -53,8 +57,6 @@ envkeyatlas examples/clean.json --json
 ```bash
 envkeyatlas examples/flagged.json
 ```
-
-<img src="assets/demo.zh-CN.svg" alt="EnvKeyAtlas 两组示例的终端输出及退出码 0 和 1" width="100%">
 
 ## 工作原理
 
@@ -141,6 +143,8 @@ envkeyatlas [-h] [--version] [--json] input
 默认识别显式 `os` 引用。启用 `follow_imports` 可识别直接导入及别名。封装函数、动态访问及 shell 或 dotenv 配置需另行检查。扫描只读源码，不执行文件，也不读取环境变量的值。
 
 ## 开发验证
+
+<img src="assets/badges.zh-CN.svg" alt="Python 3.11+，零运行依赖，版本 0.1.0，Ruff 0.17.8，0BSD" height="22">
 
 仓库的[工作流](.github/workflows/ci.yml)覆盖 Linux、Windows、macOS 和 Python 3.11、3.12。可在干净的环境中从仓库根目录用 Bash 复核。
 

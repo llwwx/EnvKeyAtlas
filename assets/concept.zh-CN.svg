@@ -1,39 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="344" viewBox="0 0 960 344" role="img" xml:lang="zh-CN">
-<title>EnvKeyAtlas · 新增变量未登记。</title>
-<rect x="0" y="0" width="960" height="344" fill="#0a1426" rx="18" stroke="none"/>
-<text x="32" y="43" font-family="Segoe UI,Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="23" font-weight="650" fill="#eff6ff" text-anchor="start">新增变量未登记。</text>
-<text x="33" y="76" font-family="Segoe UI,Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="16" font-weight="400" fill="#b7c8df" text-anchor="start">用两份输入文件对照同一组报告字段。</text>
-<rect x="30" y="99" width="440" height="218" fill="#132239" rx="14" stroke="#304363"/>
-<circle cx="54" cy="128" r="5" fill="#6de6c4"/>
-<text x="72" y="134" font-family="Segoe UI,Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="17" font-weight="650" fill="#6de6c4" text-anchor="start">通过</text>
-<text x="448" y="134" font-family="Consolas,Liberation Mono,DejaVu Sans Mono,monospace" font-size="16" font-weight="500" fill="#b7c8df" text-anchor="end">clean.json</text>
-<rect x="49" y="149" width="400" height="1" fill="#304363" rx="0" stroke="none"/>
-<text x="51" y="181" font-family="Consolas,Liberation Mono,DejaVu Sans Mono,monospace" font-size="16" font-weight="500" fill="#b7c8df" text-anchor="start">violations</text>
-<text x="449" y="181" font-family="Consolas,Liberation Mono,DejaVu Sans Mono,monospace" font-size="18" font-weight="650" fill="#eff6ff" text-anchor="end">0</text>
-<rect x="52" y="191" width="396" height="4" fill="#304363" rx="2" stroke="none"/>
-<text x="51" y="230" font-family="Consolas,Liberation Mono,DejaVu Sans Mono,monospace" font-size="16" font-weight="500" fill="#b7c8df" text-anchor="start">files</text>
-<text x="449" y="230" font-family="Consolas,Liberation Mono,DejaVu Sans Mono,monospace" font-size="18" font-weight="650" fill="#eff6ff" text-anchor="end">1</text>
-<rect x="52" y="240" width="396" height="4" fill="#304363" rx="2" stroke="none"/>
-<rect x="52" y="240" width="396.0" height="4" fill="#6de6c4" rx="2" stroke="none"/>
-<text x="51" y="279" font-family="Consolas,Liberation Mono,DejaVu Sans Mono,monospace" font-size="16" font-weight="500" fill="#b7c8df" text-anchor="start">keys</text>
-<text x="449" y="279" font-family="Consolas,Liberation Mono,DejaVu Sans Mono,monospace" font-size="18" font-weight="650" fill="#eff6ff" text-anchor="end">2</text>
-<rect x="52" y="289" width="396" height="4" fill="#304363" rx="2" stroke="none"/>
-<rect x="52" y="289" width="396.0" height="4" fill="#6de6c4" rx="2" stroke="none"/>
-<rect x="491" y="99" width="440" height="218" fill="#132239" rx="14" stroke="#304363"/>
-<circle cx="515" cy="128" r="5" fill="#ffbd7d"/>
-<text x="533" y="134" font-family="Segoe UI,Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="17" font-weight="650" fill="#ffbd7d" text-anchor="start">需复核</text>
-<text x="909" y="134" font-family="Consolas,Liberation Mono,DejaVu Sans Mono,monospace" font-size="16" font-weight="500" fill="#b7c8df" text-anchor="end">flagged.json</text>
-<rect x="510" y="149" width="400" height="1" fill="#304363" rx="0" stroke="none"/>
-<text x="512" y="181" font-family="Consolas,Liberation Mono,DejaVu Sans Mono,monospace" font-size="16" font-weight="500" fill="#b7c8df" text-anchor="start">violations</text>
-<text x="910" y="181" font-family="Consolas,Liberation Mono,DejaVu Sans Mono,monospace" font-size="18" font-weight="650" fill="#eff6ff" text-anchor="end">2</text>
-<rect x="513" y="191" width="396" height="4" fill="#304363" rx="2" stroke="none"/>
-<rect x="513" y="191" width="396.0" height="4" fill="#ffbd7d" rx="2" stroke="none"/>
-<text x="512" y="230" font-family="Consolas,Liberation Mono,DejaVu Sans Mono,monospace" font-size="16" font-weight="500" fill="#b7c8df" text-anchor="start">files</text>
-<text x="910" y="230" font-family="Consolas,Liberation Mono,DejaVu Sans Mono,monospace" font-size="18" font-weight="650" fill="#eff6ff" text-anchor="end">1</text>
-<rect x="513" y="240" width="396" height="4" fill="#304363" rx="2" stroke="none"/>
-<rect x="513" y="240" width="396.0" height="4" fill="#ffbd7d" rx="2" stroke="none"/>
-<text x="512" y="279" font-family="Consolas,Liberation Mono,DejaVu Sans Mono,monospace" font-size="16" font-weight="500" fill="#b7c8df" text-anchor="start">keys</text>
-<text x="910" y="279" font-family="Consolas,Liberation Mono,DejaVu Sans Mono,monospace" font-size="18" font-weight="650" fill="#eff6ff" text-anchor="end">2</text>
-<rect x="513" y="289" width="396" height="4" fill="#304363" rx="2" stroke="none"/>
-<rect x="513" y="289" width="396.0" height="4" fill="#ffbd7d" rx="2" stroke="none"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="352" viewBox="0 0 960 352" role="img" aria-labelledby="title desc" font-family="Arial,'Helvetica Neue','Microsoft YaHei','Noto Sans CJK SC',sans-serif">
+<title id="title">三处环境变量查找中有一处下标强制读取</title>
+<desc id="desc">第 7、8 行调用 'getenv'。第 9 行通过别名 'env' 使用下标访问，要求可选键 'ENDPOINT' 必须存在。审查过程不读取环境变量值。</desc>
+<rect x="0" y="0" width="960" height="352" rx="0" fill="#f2f5ef"/>
+<text x="37" y="48" font-size="27" fill="#101819" font-weight="700">追踪导入名</text>
+<text x="917" y="46" font-size="17" fill="#11644a" font-weight="600" text-anchor="end" font-family="Consolas,Menlo,'Liberation Mono','Microsoft YaHei',monospace">follow_imports = true</text>
+<path d="M40 77L915 77" fill="none" stroke="#7e9985" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="0.3"/>
+<text x="39" y="125" font-size="19" fill="#11644a" font-weight="600" font-family="Consolas,Menlo,'Liberation Mono','Microsoft YaHei',monospace">07</text>
+<text x="114" y="125" font-size="21" fill="#101819" font-weight="600" font-family="Consolas,Menlo,'Liberation Mono','Microsoft YaHei',monospace">runtime.getenv(&quot;REGION&quot;)</text>
+<path d="M442 118L499 118" fill="none" stroke="#11644a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity="0.7" stroke-dasharray="5 5"/>
+<text x="523" y="125" font-size="20" fill="#11644a" font-weight="600" font-family="Consolas,Menlo,'Liberation Mono','Microsoft YaHei',monospace">REGION</text>
+<rect x="714" y="94" width="200" height="47" rx="24" fill="#83e3be"/>
+<text x="814" y="125" font-size="17" fill="#101819" font-weight="600" text-anchor="middle">允许缺键</text>
+<path d="M40 161L915 161" fill="none" stroke="#7e9985" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="0.3"/>
+<text x="39" y="209" font-size="19" fill="#11644a" font-weight="600" font-family="Consolas,Menlo,'Liberation Mono','Microsoft YaHei',monospace">08</text>
+<text x="114" y="209" font-size="21" fill="#101819" font-weight="600" font-family="Consolas,Menlo,'Liberation Mono','Microsoft YaHei',monospace">read(&quot;MODE&quot;, &quot;dev&quot;)</text>
+<path d="M442 202L499 202" fill="none" stroke="#11644a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity="0.7" stroke-dasharray="5 5"/>
+<text x="523" y="209" font-size="20" fill="#11644a" font-weight="600" font-family="Consolas,Menlo,'Liberation Mono','Microsoft YaHei',monospace">MODE</text>
+<rect x="714" y="178" width="200" height="47" rx="24" fill="#83e3be"/>
+<text x="814" y="209" font-size="17" fill="#101819" font-weight="600" text-anchor="middle">允许缺键</text>
+<path d="M40 245L915 245" fill="none" stroke="#7e9985" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="0.3"/>
+<text x="39" y="293" font-size="19" fill="#873d2a" font-weight="600" font-family="Consolas,Menlo,'Liberation Mono','Microsoft YaHei',monospace">09</text>
+<text x="114" y="293" font-size="21" fill="#101819" font-weight="600" font-family="Consolas,Menlo,'Liberation Mono','Microsoft YaHei',monospace">env[&quot;ENDPOINT&quot;]</text>
+<path d="M442 286L499 286" fill="none" stroke="#873d2a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity="0.7" stroke-dasharray="5 5"/>
+<text x="523" y="293" font-size="20" fill="#873d2a" font-weight="600" font-family="Consolas,Menlo,'Liberation Mono','Microsoft YaHei',monospace">ENDPOINT</text>
+<rect x="714" y="262" width="200" height="47" rx="24" fill="#f79e8d"/>
+<text x="814" y="293" font-size="17" fill="#101819" font-weight="600" text-anchor="middle">强制读取</text>
 </svg>

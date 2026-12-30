@@ -1,16 +1,16 @@
 <div align="center">
 
-<img src="assets/banner.svg" alt="EnvKeyAtlas · Audit Python environment-variable key usage without reading any values." width="100%">
+<img src="assets/banner.svg" alt="EnvKeyAtlas · Three environment lookups with one strict subscript read" width="100%">
 
-**Audit Python environment-variable key usage without reading any values.**
-
-<img src="assets/badges.svg" alt="Python 3.11+, no dependencies, v0.1.0, Ruff 0.17.8, 0BSD" height="22">
+**Audit Python environment variable reads against required and optional keys without executing the source files.**
 
 **English** · [简体中文](README.zh-CN.md) · [Actions](https://github.com/llwwx/EnvKeyAtlas/actions/workflows/ci.yml)
 
 [Quick start](#quick-start) · [Integration](#integration) · [Input and output](#input-and-output) · [CLI reference](#cli-reference) · [Development](#development)
 
 </div>
+
+Before shipping a sample environment file, check whether a missing optional setting would stop startup. Follow the import alias to the precise read site.
 
 ## One minute · Audit aliased environment lookups
 
@@ -30,13 +30,17 @@ python envkeyatlas.py examples/aliased_reads.json --json
 
 This mode follows direct `os`, `os.getenv` and `os.environ` imports in source order, including aliases. It recognizes basic parameter shadowing, rebinding and local imports. It checks the right side of `env = env["TOKEN"]` before replacing the alias. Decorators and defaults use enclosing names. An update such as `env["TOKEN"] += suffix` reads the existing key, while a plain write does not. The default mode keeps literal `os` patterns. Star imports, control-flow-dependent bindings and arbitrary wrapper functions need review. Key names and locations appear in reports. No environment values are fetched.
 
+<img src="assets/demo.svg" alt="aliased_reads.json · EnvKeyAtlas terminal output and exit 1" width="100%">
+
 ## Why EnvKeyAtlas?
 
 - A new variable goes undocumented.
 - A required key is never read.
 - A renamed key survives in the deployment guide.
 
-<img src="assets/concept.svg" alt="Compare clean and flagged examples · violations" width="100%">
+<img src="assets/concept.svg" alt="Three environment lookups with one strict subscript read" width="100%">
+
+Lines 7 and 8 call `getenv`. Line 9 uses **bracket access** through the `env` alias, which expects the optional key `ENDPOINT` to exist. The audit reads no environment values.
 
 ## Quick start
 
@@ -53,8 +57,6 @@ The next command intentionally exits with code 1. Inspect the report to see why 
 ```bash
 envkeyatlas examples/flagged.json
 ```
-
-<img src="assets/demo.svg" alt="EnvKeyAtlas terminal output for both fixtures, exit codes 0 and 1" width="100%">
 
 ## How it works
 
@@ -141,6 +143,8 @@ Use `--json` for structured output, `--version` for the installed version and `-
 By default, the matcher recognizes direct `os` references. Enable `follow_imports` for direct imports and aliases. Review wrappers, dynamic access and shell or dotenv configuration separately. The scanner reads source code without running it or reading environment values.
 
 ## Development
+
+<img src="assets/badges.svg" alt="Python 3.11+, no dependencies, v0.1.0, Ruff 0.17.8, 0BSD" height="22">
 
 The [workflow](.github/workflows/ci.yml) checks Python 3.11 and 3.12 on Linux, Windows and macOS. In a fresh environment, run these commands from the repository root in Bash.
 
