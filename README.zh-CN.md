@@ -58,7 +58,7 @@ envkeyatlas examples/flagged.json
 
 ## 工作原理
 
-files 列出 Python 相对路径。required 和 optional 分别列出必需和可选键。解析 AST 后与声明清单比对，不读取环境变量的值。
+解析 Python 语法树，检查 `os.getenv`、`os.environ.get` 及 `os.environ["KEY"]` 等读取。动态键、未声明的键都属于违规。用要求键存在的下标方式读取可选键也会失败。未使用的声明单独列出，不影响通过。
 
 ## 集成示例
 
@@ -101,7 +101,7 @@ envkeyatlas examples/clean.json --json > report.json
 
 ## 输入与输出
 
-输入为 UTF-8 JSON 对象。各字段的约束见上方工作原理。
+`files` 列出输入目录下至少一个 UTF-8 Python 源文件的相对路径，不得重复。使用正斜杠，不含 `.` 或 `..` 路径段，每个文件最多 2,000,000 字节。`required` 与 `optional` 的元素均为非空字符串，列表内不重复，两组之间不能重叠。
 
 下表列出 [clean.json](examples/clean.json) 和 [flagged.json](examples/flagged.json) 的字段。括号内为集合大小，横线表示该样例未提供此字段。
 
@@ -138,7 +138,7 @@ envkeyatlas [-h] [--version] [--json] input
 
 ## 适用范围与限制
 
-默认识别显式 os 引用，开启 follow_imports 后也识别直接导入及别名。
+默认识别显式 `os` 引用。启用 `follow_imports` 可识别直接导入及别名。封装函数、动态访问及 shell 或 dotenv 配置需另行检查。扫描只读源码，不执行文件，也不读取环境变量的值。
 
 ## 开发验证
 

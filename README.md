@@ -58,7 +58,7 @@ envkeyatlas examples/flagged.json
 
 ## How it works
 
-Parse Python source AST and detect literal os.getenv, os.environ.get and os.environ['KEY'] reads. Distinguish defaulted/optional and required access, compare keys against declared contract, flag dynamic keys for review.
+Inspect the Python syntax tree for `os.getenv`, `os.environ.get` and reads such as `os.environ["KEY"]`. A dynamic or undeclared key is a violation. Reading an optional key through a required subscript also fails. An unused declaration appears separately and does not fail the check.
 
 ## Integration
 
@@ -101,7 +101,7 @@ envkeyatlas examples/clean.json --json > report.json
 
 ## Input and output
 
-files relative Python paths; required and optional unique key lists; direct os references are matched by default. Does not access process environment.
+`files` lists one or more distinct relative paths to UTF-8 Python sources under the input directory. Use forward slashes, no `.` or `..` path components, and at most 2,000,000 bytes per file. The `required` and `optional` lists must contain unique nonempty strings with no overlap.
 
 The table describes [clean.json](examples/clean.json) and [flagged.json](examples/flagged.json). Counts in parentheses give collection sizes. A dash marks an omitted field.
 
@@ -138,7 +138,7 @@ Use `--json` for structured output, `--version` for the installed version and `-
 
 ## Scope and limits
 
-Static pattern coverage only. Dynamic lookups, wrappers, shell dotenv and indirect environment use require manual review. No secret values read or printed.
+By default, the matcher recognizes direct `os` references. Enable `follow_imports` for direct imports and aliases. Review wrappers, dynamic access and shell or dotenv configuration separately. The scanner reads source code without running it or reading environment values.
 
 ## Development
 
